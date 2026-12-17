@@ -1,0 +1,428 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sintonia — Jogo de Casal</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root{--bg:#1a1233;--card:#2a1f52;--cream:#fff8ec;--ink:#150d2b;--or:#ff8a24;--yl:#ffc43d;--pk:#ff3d7f;--gr:#12c48b;--li:#8b5cf6;--lime:#d4ff2a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--cream);font-family:'Bricolage Grotesque',system-ui,sans-serif;min-height:100vh;background-image:radial-gradient(#ffffff10 1px,transparent 1px);background-size:20px 20px}
+#app{max-width:560px;margin:0 auto;padding:18px}
+h1{font-size:3rem;margin:.2em 0;font-weight:800}h2{font-weight:800}.sub{color:#c9b8ff}
+.card{background:var(--card);border:2px solid #3d2f74;border-radius:22px;padding:18px;margin:14px 0;box-shadow:5px 5px 0 #0d0820}
+.cream{background:var(--cream);color:var(--ink)}
+button,input,select{font:inherit}button{border:0;border-radius:999px;padding:12px 22px;font-weight:800;cursor:pointer;background:var(--cream);color:var(--ink);box-shadow:3px 3px 0 #0d0820;margin:4px 4px 4px 0}
+button.p{background:var(--or)}button.g{background:var(--gr)}button.r{background:var(--pk);color:#fff}button:disabled{opacity:.4}
+input,select{width:100%;padding:12px 14px;border-radius:14px;border:2px solid #0d0820;margin:6px 0;background:var(--cream);color:var(--ink)}
+.code{display:flex;gap:6px}.code b{flex:1;background:var(--cream);color:var(--ink);border:2px solid var(--ink);border-radius:10px;text-align:center;padding:10px 0;font-size:1.6rem}
+.tag{display:inline-block;background:var(--lime);color:var(--ink);border-radius:999px;padding:3px 12px;font-weight:800;font-size:.8rem}
+.hl{background:var(--lime);color:var(--ink);padding:0 8px;border-radius:8px}
+.ends{display:flex;justify-content:space-between;font-weight:800;gap:10px}.ends span:last-child{text-align:right}
+.big{font-size:2.4rem;font-weight:800;text-align:center}.pl{display:flex;justify-content:space-between;padding:6px 0}
+@keyframes fl{from{transform:rotateY(90deg) scale(.8);opacity:0}to{transform:none;opacity:1}}.flip{animation:fl .7s}
+.ends2{display:flex;justify-content:space-between;gap:10px;border-radius:16px;padding:10px 14px;background:linear-gradient(90deg,#dbe7fb,#f3f1ee 50%,#ffe0e5);color:#150d2b;font-weight:800;border:2px solid #150d2b;line-height:1.2}.ends2 small{display:block;font-size:.65rem;color:#3b82f6}.lg{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;font-size:.72rem;margin:6px 0}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}
+#hd{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:10px 16px;background:#1a1233ee;backdrop-filter:blur(8px);border-bottom:2px solid #3d2f74}#hd button{padding:8px 14px;font-size:1.1rem;margin:0}#hd b{cursor:pointer}
+#ov{position:fixed;inset:0;background:#0a0618aa;backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:.3s;z-index:20}
+#dr{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);background:#241a47;border-right:3px solid #0d0820;box-shadow:8px 0 0 #0d0820;transform:translateX(-110%);transition:transform .35s cubic-bezier(.2,.9,.3,1);z-index:21;padding:18px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+body.open #ov{opacity:1;pointer-events:auto}body.open #dr{transform:none}body.open{overflow:hidden}
+.dh{display:flex;justify-content:space-between;align-items:center;font-size:1.4rem}.x{background:var(--pk)!important;color:#fff;width:42px;height:42px;padding:0!important}
+.ni{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--cream);margin:0!important;transition:.15s}.ni:hover,.gc:hover{transform:translate(-2px,-2px)}.ni:active,.gc:active{transform:translate(2px,2px);box-shadow:none}
+.on{background:var(--lime)!important;color:var(--ink)!important}.gc{display:flex;gap:12px;align-items:center;background:var(--cream);color:var(--ink);border:2px solid #0d0820;border-radius:20px;padding:12px;box-shadow:4px 4px 0 #0d0820;cursor:pointer;margin:8px 0;transition:.15s}
+.ic{width:52px;height:52px;border-radius:16px;border:2px solid #0d0820;display:grid;place-items:center;font-size:1.7rem;flex:none;box-shadow:2px 2px 0 #0d0820}
+.cta{margin-top:auto;background:var(--or);color:var(--ink);border:2px solid #0d0820;border-radius:22px;padding:16px;box-shadow:4px 4px 0 #0d0820}.cta p{margin:6px 0 10px}
+@keyframes pu{50%{transform:scale(1.06)}}@keyframes fa{from{transform:translateY(-20px);opacity:1}to{transform:translateY(420px);opacity:0}}.cfw{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}.cf{position:absolute;top:0;font-style:normal;font-size:1.6rem;animation:fa 2.6s ease-in forwards}
+#hd{justify-content:space-between}#hd button{order:2}
+#dr{left:auto;right:0;border-right:0;border-left:3px solid #0d0820;box-shadow:-8px 0 0 #0d0820;transform:translateX(112%);background-image:radial-gradient(#ffffff12 1px,transparent 1px);background-size:20px 20px;background-color:#241a47}
+.x{background:var(--cream)!important;color:var(--ink)!important;border-radius:14px!important;width:42px;height:42px}
+.ni{padding:10px 12px;border-radius:20px;border:2px solid #0d0820;box-shadow:4px 4px 0 #0d0820}.ni .ic{width:46px;height:46px;font-size:1.4rem}.nt{flex:1;display:flex;flex-direction:column;text-align:left;line-height:1.15}.nt small{font-weight:600;opacity:.7;font-size:.78rem}
+.ar{width:30px;height:30px;border-radius:50%;border:2px solid #150d2b;display:grid;place-items:center;background:#fff;color:#150d2b;font-weight:800}
+.dl{display:flex;justify-content:space-between;margin-top:8px;color:#c9b8ff}.dl small{letter-spacing:.08em;font-weight:800}.dl a{text-decoration:underline;font-weight:800;cursor:pointer;color:#e6dcff}
+.gg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gs{display:flex;align-items:center;gap:8px;background:var(--cream);color:var(--ink);border:2px solid #0d0820;border-radius:16px;padding:8px;box-shadow:3px 3px 0 #0d0820;cursor:pointer;font-size:.85rem;transition:.15s}.gs:hover{transform:translate(-2px,-2px)}.gs:active{transform:translate(2px,2px);box-shadow:none}.gs .ic{width:34px;height:34px;font-size:1.1rem;border-radius:10px}
+.cta{position:relative;margin-top:auto}.dog{position:absolute;right:12px;top:-40px;font-size:3.2rem}.cta button{width:100%;background:#150d2b;color:var(--cream);margin:0;padding:14px}
+.av{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px solid #0d0820;color:#150d2b;font-weight:800;font-size:.7rem;vertical-align:middle;box-shadow:2px 2px 0 #0d0820}
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:8px}.pc{display:flex;flex-direction:column;align-items:center;gap:4px;background:#1a1233;border:2px solid #3d2f74;border-radius:18px;padding:10px;text-align:center;word-break:break-word}
+.mg{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:8px}.mc{display:flex;flex-direction:column;gap:4px;background:var(--cream);color:var(--ink);border:2px solid #0d0820;border-radius:20px;padding:12px;box-shadow:4px 4px 0 #0d0820;cursor:pointer;transition:.15s}.mc small{opacity:.75}.mc:active{transform:translate(2px,2px);box-shadow:none}
+.bg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.bb{padding:18px 8px;border-radius:22px;font-size:1.05rem;margin:0}.gcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.gcs .card{margin:0;word-break:break-word}
+svg{width:100%;touch-action:none}.warn{background:var(--pk);padding:10px;border-radius:12px}
+</style></head><body><header id="hd"><button onclick="dr(1)" aria-label="Menu">☰</button><b onclick="go('home')">Jogos de Casal 💞</b></header><div id="ov" onclick="dr(0)"></div><aside id="dr"></aside><div id="app"></div>
+<script>
+if(!window.structuredClone)window.structuredClone=o=>JSON.parse(JSON.stringify(o));
+if(!crypto.randomUUID)crypto.randomUUID=()=>([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
+window.onunhandledrejection=e=>alert('Erro: '+((e.reason&&e.reason.message)||e.reason));
+window.onerror=(m,u,l)=>{document.getElementById('app').innerHTML='<div class="card warn">Erro: '+m+' (linha '+l+')</div>'};
+const $=s=>document.querySelector(s),app=$('#app');
+const me=localStorage.sid||(localStorage.sid=crypto.randomUUID());
+let name=localStorage.nm||'',code=null,room=null,rev=0,ch=null,pick=50,secret=null,salt=null,busy=false,sk=null,rk=null;
+// [categoria, nível(1 leve,2 provocante,3 sem vergonha), pergunta, esquerda, direita]
+const Q=[
+['❤️ Relacionamento',1,'Quanto você gosta de dormir abraçadinho?','Durmo solto, sem encostar em ninguém','Só consigo dormir abraçadinho'],
+['❤️ Relacionamento',1,'Quanto você sente ciúmes?','Não sinto ciúmes de nada','Sinto ciúmes de tudo'],
+['❤️ Relacionamento',1,'Quanto você gosta de surpresas românticas?','Prefiro que me avisem antes das surpresas','Amo ser surpreendido(a) com romance'],
+['❤️ Relacionamento',1,'Quanto você gostaria de morar comigo?','Ainda não quero morar junto','Moraria junto amanhã mesmo'],
+['❤️ Relacionamento',1,'Quanto você gosta de demonstrações públicas de carinho?','Carinho só dentro de casa','Beijo na frente de todo mundo'],
+['🍔 Comida',1,'Quanto você gosta de comida apimentada?','Não suporto comida apimentada','Coloco pimenta em tudo'],
+['🍔 Comida',1,'Quanto você comeria fast-food a semana toda?','Não comeria fast-food a semana toda','Comeria fast-food a semana toda feliz'],
+['🍔 Comida',1,'Quanto você gosta de comida japonesa?','Não como comida japonesa','Viveria de comida japonesa'],
+['🚗 Saídas',1,'Quanto você toparia viajar sem planejamento?','Só viajo com tudo planejado','Viajaria sem plano nenhum'],
+['🚗 Saídas',1,'Quanto você toparia um encontro sem saber o destino?','Preciso saber aonde vamos','Topo sair sem saber o destino'],
+['🚗 Saídas',1,'Quanto você toparia um fim de semana sem celular?','Não passo um fim de semana sem celular','Passaria o fim de semana sem celular'],
+['😂 Vergonhas',1,'Quanto você teria coragem de dançar em público?','Jamais dançaria em público','Dançaria no meio da rua'],
+['😂 Vergonhas',1,'Quanto você toparia cantar no karaokê?','Nunca cantaria no karaokê','Já pego o microfone'],
+['💋 Conhecendo',1,'Quanto você acha que eu sou aventureiro(a)?','Acho que você é bem caseiro(a)','Acho que você é muito aventureiro(a)'],
+['💋 Conhecendo',1,'Quanto você acha que eu gosto de atenção?','Acho que você foge dos holofotes','Acho que você ama ser o centro das atenções'],
+['🔥 Quentes',2,'Quanto você gosta de beijos demorados antes de qualquer coisa?','Prefiro ir direto ao ponto','Beijaria por horas antes de qualquer coisa'],
+['🔥 Quentes',2,'Quanto você gosta de receber provocações durante o dia?','Prefiro que me deixem em paz','Pode me provocar o dia inteiro'],
+['🔥 Quentes',2,'Quanto você gosta de tomar a iniciativa?','Espero o outro começar','Sou eu quem sempre começa'],
+['🔥 Quentes',2,'Quanto você gosta quando eu tomo a iniciativa?','Prefiro conversar antes de qualquer coisa','Amo quando você toma a iniciativa'],
+['🔥 Quentes',2,'Quanto você gostaria de uma noite inteira só de intimidade?','Uma horinha já basta','Queria uma noite inteira de intimidade'],
+['🍓 Cama',3,'Quanto você gosta de fazer barulho na cama?','Prefiro silêncio total na cama','Gosto de fazer bastante barulho na cama'],
+['🍓 Cama',3,'Quanto você gostaria de experimentar uma posição nova?','Prefiro as posições tradicionais','Quero experimentar todas as posições'],
+['🍓 Cama',3,'Quanto você gosta de ficar por cima?','Prefiro ficar por baixo','Adoro ficar por cima'],
+['🍓 Cama',3,'Quanto você gosta de intensidade?','Prefiro sexo bem devagar e suave','Prefiro sexo bem intenso'],
+['🍓 Cama',3,'Quanto você gosta de conversar sobre desejos?','Fico com vergonha de falar de desejos','Falo dos meus desejos abertamente'],
+['😈 Fantasias',3,'Quanto você gostaria de fazer sexo dentro de um carro?','Não faria sexo dentro de um carro de jeito nenhum','Adoraria fazer sexo dentro de um carro'],
+['😈 Fantasias',3,'Quanto você toparia uma experiência íntima em um lugar diferente?','Só faria sexo no quarto','Faria sexo em qualquer lugar'],
+['😈 Fantasias',3,'Quanto você gostaria de realizar uma fantasia que nunca contou?','Vou guardar minhas fantasias só pra mim','Contaria agora uma fantasia que nunca contei'],
+['😈 Fantasias',3,'Quanto você gostaria de sair da rotina sexual?','Gosto da nossa rotina na cama','Quero virar a rotina de cabeça pra baixo'],
+['😈 Fantasias',3,'Quanto você gostaria de sexo durante uma viagem?','Viagem é pra descansar, não pra isso','Sexo na viagem seria o ponto alto']
+];
+['❤️ Relacionamento|1|Quanto você gosta de acordar abraçado(a) com o parceiro?|Acordo solto e sigo meu dia|Não saio da cama sem um abraço','❤️ Relacionamento|1|Quanto você gosta de fazer planos de longo prazo juntos?|Só vivo o agora|Já planejei até nossa aposentadoria','❤️ Relacionamento|1|Quanto você gosta de receber elogios na frente dos outros?|Fico sem jeito com elogios em público|Pode me elogiar na frente de todo mundo','❤️ Relacionamento|1|Quanto você gosta de ouvir "eu te amo" durante o dia?|Basta dizer de vez em quando|Quero ouvir um "eu te amo" o dia todo','❤️ Relacionamento|1|Quanto você custa a pedir desculpas primeiro?|Peço desculpas na hora|Morro de orgulho antes de pedir desculpas','❤️ Relacionamento|1|Quanto você precisa de tempo sozinho(a)?|Prefiro estar sempre junto|Preciso de muito tempo sozinho(a)',
+'🍔 Comida|1|Quanto você gosta de café da manhã reforçado?|Café da manhã pra mim é só um café|Quero uma mesa de café farta','🍔 Comida|1|Quanto você gosta de pedir delivery?|Prefiro cozinhar em casa|Pediria delivery todo dia','🍔 Comida|1|Quanto você gosta de doce?|Prefiro salgado, doce enjoa|Vivo de sobremesa','🍔 Comida|1|Quanto você toparia experimentar uma comida bem exótica?|Não provo comida exótica|Provaria qualquer comida exótica','🍔 Comida|1|Quanto você gosta de beber vinho a dois?|Não curto beber vinho a dois|Uma taça a dois já é meu programa','🍔 Comida|1|Quanto você gosta de jantar à luz de velas?|Jantar à luz de velas é piegas|Adoro um jantar romântico à luz de velas',
+'🚗 Saídas|1|Quanto você gosta de acampar?|Só durmo em hotel, nada de barraca|Adoro acampar com fogueira','🚗 Saídas|1|Quanto você gostaria de fazer um mochilão comigo?|Prefiro viajar com conforto|Faria um mochilão amanhã','🚗 Saídas|1|Quanto você gosta de ir ao cinema juntos?|Prefiro assistir filme em casa|Cinema juntos é sagrado','🚗 Saídas|1|Quanto você gostaria de ver o nascer do sol comigo?|Prefiro dormir até tarde|Acordaria cedo pra ver o nascer do sol','🚗 Saídas|1|Quanto você gosta de festas e baladas?|Prefiro sofá e série a balada|Sou da pista, amo balada','🚗 Saídas|1|Quanto você toparia um esporte radical comigo?|Tenho pavor de esporte radical|Seria o primeiro da fila no esporte radical',
+'😂 Vergonhas|1|Quanto você toparia fazer um vídeo ridículo comigo?|Nunca gravaria um vídeo ridículo|Ligaria a câmera agora pra gravar','😂 Vergonhas|1|Quanto você chora em filme?|Nunca choro em filme|Choro até em comercial','😂 Vergonhas|1|Quanto você conta piada sem graça?|Só conto piada boa|Piada sem graça é minha marca','😂 Vergonhas|1|Quanto você aguenta ficar sério numa situação engraçada?|Perco o controle e dou risada|Aguento firme com cara de pedra','😂 Vergonhas|1|Quanto você é desastrado(a)?|Nunca derrubo nada|Vivo tropeçando em tudo','😂 Vergonhas|1|Quanto você toparia pagar um mico por uma aposta?|Jamais pagaria um mico por uma aposta|Pagaria qualquer mico por uma aposta',
+'💋 Conhecendo|1|Quanto você acha que eu sou ciumento(a)?|Acho que você não tem ciúmes|Acho que você é muito ciumento(a)','💋 Conhecendo|1|Quanto você acha que eu sou romântico(a)?|Acho que você é frio(a)|Acho que você é romântico(a) demais','💋 Conhecendo|1|Quanto você acha que eu sou tímido(a)?|Acho que você é desinibido(a)|Acho que você é super tímido(a)','💋 Conhecendo|1|Quanto você acha que eu sou organizado(a)?|Acho que você é uma bagunça|Acho que você é muito organizado(a)','💋 Conhecendo|1|Quanto você acha que eu gosto de desafios?|Acho que você foge de desafios|Acho que você vive de desafio','💋 Conhecendo|1|Quanto você acha que eu sou espontâneo(a)?|Acho que você planeja tudo|Acho que você faz tudo sem pensar',
+'🔥 Quentes|2|Quanto você gosta de um beijo surpresa no meio da rotina?|Prefiro que me avisem antes do beijo|Pode me beijar de surpresa sempre','🔥 Quentes|2|Quanto você gosta de trocar olhares provocantes em público?|Fico desconfortável com olhares provocantes em público|Adoro trocar olhares provocantes em público','🔥 Quentes|2|Quanto você gosta de massagem sensual?|Massagem pra mim é só relaxar|Quero massagem sensual que termine em mais','🔥 Quentes|2|Quanto você gosta de dormir sem roupa?|Prefiro dormir de pijama|Durmo sem nada','🔥 Quentes|2|Quanto você gosta de elogios sobre seu corpo?|Fico sem graça com elogios ao meu corpo|Quero muitos elogios ao meu corpo','🔥 Quentes|2|Quanto você gostaria de um fim de semana inteiro na cama?|Um fim de semana na cama é impossível|Um fim de semana inteiro na cama seria perfeito',
+'🍓 Cama|3|Quanto você gosta de sexo de manhã?|Só faço sexo à noite|Sexo de manhã, todo dia','🍓 Cama|3|Quanto você gosta de luz acesa?|Só no escuro total|Prefiro com a luz acesa','🍓 Cama|3|Quanto você gosta de música no ambiente?|Prefiro silêncio no ambiente|Quero uma trilha sonora','🍓 Cama|3|Quanto você prefere sexo planejado a espontâneo?|Sexo tem que ser espontâneo|Prefiro sexo planejado e combinado','🍓 Cama|3|Quanto você gosta de elogios durante o sexo?|Prefiro ficar quieto(a) durante o sexo|Adoro ouvir elogios durante o sexo','🍓 Cama|3|Quanto você gosta de carinho depois do sexo?|Depois do sexo viro e durmo|Quero horas de carinho depois do sexo',
+'😈 Fantasias|3|Quanto você gostaria de transar no chuveiro?|Transar no chuveiro é escorregadio demais|Transaria no chuveiro agora','😈 Fantasias|3|Quanto você gostaria de transar ao ar livre?|Só transo entre quatro paredes|Transaria ao ar livre, em contato com a natureza','😈 Fantasias|3|Quanto você gostaria de ser seduzido(a) de um jeito novo?|Gosto do jeito de sempre|Quero ser seduzido(a) de um jeito novo','😈 Fantasias|3|Quanto você gostaria de um jogo de sedução durante um jantar?|Jogo de sedução no jantar seria constrangedor|Jantar com jogo de sedução seria delicioso','😈 Fantasias|3|Quanto você gostaria de um encontro às escuras só pra se provocar?|Prefiro saber tudo antes do encontro|Quero um encontro surpresa só pra nos provocarmos','😈 Fantasias|3|Quanto você gostaria de contar uma fantasia em voz alta?|Morro de vergonha de contar fantasia|Contaria uma fantasia em voz alta agora'].forEach(s=>{const a=s.split('|');Q.push([a[0],+a[1],a[2],a[3],a[4]])});
+const SFC='🌶️ Sem Filtros',SF=[
+[1,'Quanto você gosta de beijos demorados e provocantes?','Prefiro beijo rápido e prático','Beijaria demorado e provocante, sem pressa'],
+[1,'Quanto você gosta de receber mensagens provocantes durante o dia?','Prefiro provocar pessoalmente, não por mensagem','Pode mandar mensagem provocante o dia todo'],
+[1,'Quanto você gosta de ser provocado(a) em público, bem discretamente?','Fico sem graça com provocação em público','Adoro ser provocado(a) discretamente em público'],
+[1,'Quanto você gosta de ser tocado(a) no pescoço?','Pescoço me dá cócegas','Ser tocado(a) no pescoço me derrete'],
+[1,'Quanto você gosta de preliminares longas?','Prefiro ir direto ao ponto','Quanto mais preliminar, melhor'],
+[1,'Quanto você gosta de dançar coladinho(a)?','Prefiro dançar à distância','Danço bem colado(a)'],
+[1,'Quanto você gosta de um banho a dois?','Banho é momento solo','Banho a dois é programa'],
+[1,'Quanto você gosta de sussurros no ouvido?','Sussurros no ouvido não me dizem nada','Sussurros no ouvido me arrepiam'],
+[2,'Quanto você gosta de tomar a iniciativa na cama?','Espero o outro tomar a iniciativa','Sempre tomo a iniciativa na cama'],
+[2,'Quanto você gosta de variar de posição durante o sexo?','Prefiro sempre a mesma posição','Troco de posição o tempo todo'],
+[2,'Quanto você gosta de sexo mais intenso e acelerado?','Prefiro sexo lento e carinhoso','Prefiro sexo intenso e acelerado'],
+[2,'Quanto você gosta de fazer barulho durante o sexo?','Fico quietinho(a) durante o sexo','Faço barulho sem controle durante o sexo'],
+[2,'Quanto você gosta de sexo de manhã cedo?','Só faço sexo à noite','Acordo já no clima, sexo logo cedo'],
+[2,'Quanto você gosta de conversar durante o sexo?','Prefiro silêncio durante o sexo','Falo bastante durante o sexo'],
+[2,'Quanto você gosta de ficar por cima?','Prefiro ficar por baixo','Gosto de ficar por cima mandando'],
+[2,'Quanto você gosta de sexo lento e demorado?','Prefiro uma rapidinha','Quero sexo lento que dura horas'],
+[3,'Quanto você gostaria de fazer sexo em um lugar diferente de casa?','Só faria sexo em casa','Faria sexo em qualquer lugar'],
+[3,'Quanto você gostaria de realizar uma fantasia que nunca contou?','Guardaria minha fantasia só comigo','Contaria agora minha fantasia secreta'],
+[3,'Quanto você gostaria de usar uma fantasia ou roupa especial na intimidade?','Não usaria fantasia nem roupa especial','Adoraria usar uma fantasia na intimidade'],
+[3,'Quanto você gostaria de ver seu parceiro assumindo o controle total?','Prefiro equilíbrio, sem ninguém no controle','Quero você no controle total'],
+[3,'Quanto você gostaria de uma noite de hotel só para a intimidade?','Hotel só pra isso seria gasto à toa','Reservaria um hotel agora só pra nós'],
+[3,'Quanto você gostaria de brincar de um jogo de papéis?','Jogo de papéis me deixaria com vergonha','Amaria brincar de jogo de papéis'],
+[3,'Quanto você gostaria de experimentar algo novo que seu parceiro sugerisse?','Preciso pensar antes de topar','Toparia na hora o que você sugerir'],
+[3,'Quanto você gostaria de fazer sexo durante uma viagem?','Viagem é pra descansar','Sexo faria parte da viagem'],
+[1,'Quanto você gosta de mordidinhas leves?','Não gosto de mordidinhas','Adoro mordidinhas leves'],[1,'Quanto você gosta de beijar em lugares inesperados?','Beijo só em casa','Beijaria em qualquer canto'],[1,'Quanto você gosta de um convite provocante de surpresa?','Prefiro combinar antes','Pode me pegar de surpresa com um convite provocante'],
+[2,'Quanto você gosta de sexo no meio da semana?','Só no fim de semana','Sexo no meio da semana, quando bater a vontade'],[2,'Quanto você gosta de experimentar coisas novas na cama?','Prefiro o que já conheço na cama','Todo experimento novo é bem-vindo na cama'],[2,'Quanto você gosta de falar sobre o que gosta na cama?','Fico com vergonha de falar o que gosto','Falo abertamente o que gosto na cama'],
+[3,'Quanto você gostaria de um plano íntimo todo preparado pelo parceiro?','Prefiro participar do planejamento','Quero uma noite íntima toda preparada por você'],[3,'Quanto você gostaria de um jogo de sedução à distância antes de se encontrarem?','Sedução à distância seria constrangedora','Sedução à distância antes do encontro seria excitante'],[3,'Quanto você gostaria de explorar uma fantasia combinada previamente?','Prefiro improvisar','Quero explorar uma fantasia combinada e ensaiada']];
+Q.push(...SF.map(x=>[SFC,...x]));
+const LV=['','Leve','Provocante','Sem vergonha'],BASE=Q.length,CQ='✏️ Nossa intimidade';
+function syncQ(s){Q.length=BASE;Q.push(...(s.custom||[]))}
+const h=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const rnd=n=>Math.floor(Math.random()*n);
+const nm=id=>room.players.find(p=>p.id==id)?.name||'?';
+const pts=d=>d<=3?100:d<=8?60:d<=15?30:0;
+const cls=d=>d<=3?'🎯 Na mosca!':d<=8?'🔥 Quente':d<=15?'🌤️ Morno':'🧊 Frio';
+
+let peer,hc=null,isH=false,conns=[];
+const val=()=>{name=($('#nm').value||'').trim().slice(0,16);if(!name){alert('Digite um apelido');return false}localStorage.nm=name;return true};
+const sv=()=>{try{localStorage.hr=JSON.stringify({code,state:room});if(room.game=='qcm')localStorage.qcq=JSON.stringify(room.cq||[]);else localStorage.cq=JSON.stringify(room.custom||[])}catch(e){}};
+function bcast(){conns.forEach(c=>c.open&&c.send({t:'s',s:room,a:c.ack}))}
+function fin(s){ // regras que dependem de dois jogadores: só o anfitrião fecha
+ if(s.phase=='secret'&&s.sec&&s.sec[s.giver]&&s.sec[s.guesser])s.phase='guess';
+ if(s.phase=='reveal'&&s.seg&&s.rv&&s.rv[s.giver]&&s.rv[s.guesser]&&!s.res){const a=s.rv[s.giver].v,b=s.rv[s.guesser].v,d=Math.abs(a-s.guess),p=pts(d);s.res={s:a,o:b,g:s.guess,d,p,d2:Math.abs(a-b)};s.scores[s.guesser]=(s.scores[s.guesser]||0)+p;s.scores[s.giver]=(s.scores[s.giver]||0)+p;s.log.push({q:s.q,s:a,g:b,d:Math.abs(a-b)})}}
+function setDl(s){const o=room,c=s.cfg;if(o&&o.phase==s.phase&&o.q==s.q&&o.round==s.round)return;const d={clue:c.tc??60,secret:c.tc??60,guess:c.tg??30,reveal:c.tr??10}[s.phase];s.dl=d?Date.now()+d*1000:0}
+function hset(s){setDl(s);fin(s);if(s.game=='qcm')finQ(s);room=s;sv();bcast();render()}
+const isO=x=>x&&typeof x=='object'&&!Array.isArray(x);
+function diff(a,b,pa,out){for(const k in b){if(isO(a?.[k])&&isO(b[k]))diff(a[k],b[k],[...pa,k],out);else if(JSON.stringify(a?.[k])!=JSON.stringify(b[k]))out.push([[...pa,k],b[k]])}for(const k in a)if(!(k in b))out.push([[...pa,k],{$del:1}]);return out}
+function patch(s,d){for(const[pa,v]of d){let o=s;for(const k of pa.slice(0,-1))o=o[k]??(o[k]={});const k=pa[pa.length-1];if(v&&v.$del)delete o[k];else o[k]=v}return s}
+async function mut(fn){
+ if(isH){const s=fn(structuredClone(room));if(s)hset(s);return}
+ if(!hc||!hc.open||!room){if(room&&pend.length<6)pend.push(fn);reconn();ui();return}const o=room,n=fn(structuredClone(o));if(!n)return;sent.push([++seq,fn,o.round+':'+o.q+o.phase]);room=n;render();hc.send({t:'p',d:diff(o,n,[],[]),i:seq,c:o.round+':'+(o.qi??o.q)})}
+function hostConn(c){conns.push(c);
+ c.on('data',m=>{
+  if(m.t=='join'){c.pid=m.id;const s=structuredClone(room),ex=s.players.find(p=>p.id==m.id);
+   if(ex){ex.name=m.name;if(s.away)delete s.away[m.id]}else if(s.phase=='lobby'&&!(s.game=='qcm'&&s.players.length>=8))s.players.push({id:m.id,name:m.name});else return c.send({t:'err',m:s.phase=='lobby'?'Sala cheia (máximo 8 jogadores).':'A partida já começou.'});hset(s)}
+  else if(m.t=='p'){c.ack=m.i;if(m.c!=null&&m.c!=room.round+':'+(room.qi??room.q)){c.send({t:'s',s:room,a:c.ack});return}hset(patch(structuredClone(room),m.d))}else if(m.t=='ping')c.send({t:'pong'})});
+ c.on('close',()=>{conns=conns.filter(x=>x!=c)})}
+// ===== PLATAFORMA: navegação + Quem Conhece Mais? =====
+let nav='home',qsel='',qtext='',qrk=0,qpub='';
+const INVQ=()=>/^[A-Z0-9]{6}$/.test((new URLSearchParams(location.search).get('sala')||'').toUpperCase())&&!noInv;
+const NAVI=[['home','Início','Voltar pra home','🏠','#fff8ec'],['jogos','Jogos','Ver todos os jogos','🎮','#8b5cf6'],['blog','Blog','Ideias para casais','📖','#ff3d7f'],['sobre','Sobre','Nossa história','🧡','#ff8a24'],['suporte','Suporte','Precisa de ajuda?','💬','#12c48b']];
+const GAMES=[['sintonia','🎚️','Sintonia','Descubra o quanto vocês combinam.','#ffc43d'],['qcm','💘','Quem Conhece Mais?','Descubra quem conhece melhor o outro.','#ff3d7f']];
+const gcard=g=>`<div class="gc ${nav==g[0]?'on':''}" onclick="go('${g[0]}')"><span class="ic" style="background:${g[4]}">${g[1]}</span><div><b>${g[2]}</b><br><small>${g[3]}</small></div></div>`;
+function dhtml(){const d=$('#dr');if(!d)return;d.innerHTML=`<div class="dh"><b>Menu</b><button class="x" onclick="dr(0)" aria-label="Fechar">✕</button></div>${NAVI.map(n=>`<button class="ni ${nav==n[0]?'on':''}" onclick="go('${n[0]}')"><span class="ic" style="background:${n[4]}">${n[3]}</span><span class="nt"><b>${n[1]}</b><small>${n[2]}</small></span><span class="ar">→</span></button>`).join('')}<div class="dl"><small>ATALHO PROS JOGOS</small><a onclick="go('jogos')">ver todos</a></div><div class="gg">${GAMES.map(g=>`<div class="gs ${nav==g[0]?'on':''}" onclick="go('${g[0]}')"><span class="ic" style="background:${g[4]}">${g[1]}</span><b>${g[2]}</b></div>`).join('')}</div><div class="cta"><span class="dog">🐶</span><b>Pronto pra jogar?</b><p>Crie uma sala e chame a sua pessoa favorita!</p><button onclick="ctaRoom()">Criar uma sala</button></div>`}
+function dr(o){document.body.classList.toggle('open',!!o)}
+document.addEventListener('keydown',e=>{if(e.key=='Escape')dr(0)});
+function go(p){const cur=room?(room.game||'sintonia'):null;if(room&&p!=cur){if(!confirm('Sair da sala atual?'))return;leave()}nav=p;dr(0);render()}
+function ctaRoom(){go(['sintonia','qcm'].includes(nav)?nav:'sintonia');setTimeout(()=>{const e=$('#nm');e&&e.focus()},60)}
+function pageRender(){
+ const P={
+ home:`<span class="tag">Jogos para casais 💞</span><h1>Jogos de Casal</h1><div class="sub">Salas privadas, sem cadastro. Cada um joga no seu celular.</div><div style="margin-top:14px">${GAMES.map(gcard).join('')}</div>`,
+ jogos:`<h1>Jogos</h1>${GAMES.map(gcard).join('')}<div class="card sub">Mais jogos chegando em breve.</div>`,
+ blog:`<h1>Blog</h1>${[['💌','5 perguntas para um jantar a dois','Troquem de lugar com o celular na mesa e façam uma pergunta por prato.'],['🎲','Noite de jogos em casa','Escolham um jogo, uma sobremesa e uma regra: ninguém pode olhar o celular.'],['🌙','Conversas que aproximam','Perguntem "o que te fez rir hoje?" antes de dormir.']].map(a=>`<div class="card cream"><b>${a[0]} ${a[1]}</b><br>${a[2]}</div>`).join('')}`,
+ sobre:`<h1>Sobre</h1><div class="card">Jogos feitos para casais se divertirem e se conhecerem melhor. Sem cadastro: a partida acontece direto entre os dois celulares, e as respostas não ficam guardadas em nenhum servidor.</div>`,
+ suporte:`<h1>Suporte</h1><div class="card cream"><b>Não conecta?</b><br>Confira o código e peça para o anfitrião manter o jogo aberto.<br><br><b>Caiu no meio?</b><br>A conexão volta sozinha. O anfitrião pode usar "Retomar minha sala".<br><br><b>Perguntas ou ideias?</b><br>Fale com quem publicou este site.</div>`};
+ if(nav=='qcm')return app.innerHTML=`<span class="tag">Jogo de casal 💘</span><h1>Quem Conhece Mais?</h1><div class="sub">Será que você conhece mesmo a pessoa que ama? Responda sobre o parceiro e veja quem conhece melhor o outro!</div><div class="card"><input id="nm" maxlength="16" placeholder="Seu apelido" value="${name}"><button class="p" onclick="create()">Criar sala</button>${localStorage.hr?'<button class="g" onclick="create(true)">Retomar minha sala</button>':''}<hr style="border-color:#3d2f74;margin:14px 0"><input id="cd" maxlength="6" placeholder="Código da sala" style="text-transform:uppercase"><button onclick="join()">Entrar com código</button></div>`;
+ app.innerHTML=P[nav]||P.home}
+// --- banco de perguntas: [categoria, tipo(o aberta|c alternativas|p escolher pessoa), texto, flag(1 pessoal|2 atenção)]
+const QB=[],QA='💘 Quanto você presta atenção em mim?',QP='💑 Mais pessoais';
+const G=(c,t,a,f)=>a.forEach(x=>QB.push([c,t,x,f||0]));
+G('❤️ Vida cotidiana','o',['Qual é o meu pedido de sempre no nosso restaurante de comida para viagem?','Qual é a tarefa doméstica que eu secretamente mais detesto?','Qual é a minha bebida preferida para sair à noite?','Qual é a minha rotina matinal, em ordem?','Em que lado da cama eu durmo?','Qual é o apelido carinhoso que eu mais uso para você?','Qual é o filme que sempre me faz chorar?']);
+G('🧠 Mundo interior','o',['Qual é a minha linguagem do amor?','Qual é o meu maior objetivo para este ano?','Qual é uma coisa que sempre me deixa estressado(a)?','Qual é a minha maior implicância?','Qual é o meu bem mais precioso?','A qual dos meus amigos devo recorrer primeiro para contar as novidades?','Qual é uma coisa da qual me orgulho, mas que raramente menciono?','Qual seria o meu emprego dos sonhos se dinheiro não fosse problema?']);
+G('💗 Acabamento macio','o',['Qual a maneira mais rápida de me animar depois de um dia ruim?','Qual é a minha ideia de um encontro perfeito?','Qual é uma pequena coisa que eu faço que você acha encantadora?','Qual a coisa mais gentil que você acha que eu diria sobre você?']);
+G('🫂 Amor e lembranças','o',['O que você sempre admirou em mim?','Quais foram as nossas melhores férias juntos?','Que talento eu tenho que você gostaria de ter?','Por que você acha que eu serei famoso um dia?']);
+G('💼 Vida fora do trabalho','o',['Qual é um hobby que eu tenho fora do trabalho?','Onde eu cresci?','Qual é o meu livro ou podcast favorito no momento?']);
+G('🍔 Comida e bebida','c',['Chocolate ou batatas fritas?','Doce ou salgado?','Pizza ou hambúrguer?','Cozinhar em casa ou pedir comida?','Café da manhã ou jantar?']);
+G('🌴 Estilo de vida','c',['Notívago ou madrugador?','Praia ou montanhas?','Gatos ou cachorros?','Verão ou inverno?','Livro ou filme?','Mensagem de texto ou ligação?','Fuga para a cidade ou para o campo?','Planejar tudo ou seguir o fluxo?']);
+G('😎 Personalidade','c',['Introvertido ou extrovertido?','Poupança ou consumo?','Viajar com pouca bagagem ou levar tudo?','Chegar cedo ao aeroporto ou correr de última hora?','Mesa bagunçada ou mesa arrumada?','Líder ou seguidor em uma viagem em grupo?','Lembra-se dos aniversários ou precisa de um lembrete?']);
+G(QA,'o',['Qual é a primeira coisa que eu costumo fazer quando acordo?','Qual é a minha mania mais repetitiva?','Qual expressão ou palavra eu mais uso?','O que geralmente me deixa irritado(a) rapidamente?','Qual é a primeira coisa que eu faço quando chego em casa?','Qual é o meu jeito preferido de receber carinho?','Qual é a coisa que eu sempre esqueço?','Qual é a minha reação quando estou com vergonha?','Qual é a minha comida favorita para comer quando estou triste?','Qual é o detalhe que sempre percebo nas pessoas?','Qual é a coisa que eu faço sem perceber?','Qual é a minha mania antes de dormir?','O que eu geralmente faço quando estou nervoso(a)?','Qual é a minha reação quando fico com ciúmes?','Qual é a coisa que mais me faz rir?','Qual é o meu tipo de presente favorito?','Qual é uma coisa pequena que sempre melhora meu dia?','Qual é o meu maior costume quando estamos juntos?','Qual é a coisa que eu sempre peço para você fazer?'],2);
+G(QA,'c',['Quando estou triste, prefiro conversar ou ficar quietinho(a)?||Conversar|Ficar quietinho(a)'],2);
+G(QP,'o',['Como se chamava minha melhor amiga/o da infância?','Quantos anos eu tinha quando tive meu primeiro animal de estimação?','O que não posso deixar de fazer antes de ir para a cama?','Qual é o meu ponto fraco?','O que faço todos os dias, mas não gosto de fazer?'],1);
+G(QP,'p',['Quem é mais ciumento(a)?','Quem cozinha melhor?','Quem é mais romântico(a)?','Quem pede mais desculpa?'],1);
+const QC=[...new Set(QB.map(q=>q[0]))].filter(c=>c!=QA&&c!=QP),QCU='✏️ Do casal';
+const QQ=s=>QB.concat(s.cq||[]),qtx=q=>q[2].split('||')[0];
+const qopts=(q,s)=>q[1]=='p'?s.players.map(p=>p.name):q[1]=='c'?(q[2].includes('||')?q[2].split('||')[1].split('|'):q[2].replace('?','').split(' ou ').map(x=>x.trim()).map(x=>x[0].toUpperCase()+x.slice(1))):null;
+const norm=x=>(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w&&!['de','da','do','a','o','um','uma','e','as','os','com','no','na'].includes(w)).join(' ');
+const QMODES=[['o','✍️','Aberto','Escreva e adivinhe as respostas.'],['c','🔘','Fechado','Escolha entre duas alternativas.'],['m','🎲','Misturado','Uma mistura dos dois tipos.']];
+const AVC=['#ffc43d','#ff3d7f','#12c48b','#8b5cf6','#ff8a24','#3b82f6','#d4ff2a','#f472b6'];
+const av=(s,id)=>{const i=s.players.findIndex(p=>p.id==id),p=s.players[i]||{name:'?'};return `<span class="av" style="background:${AVC[(i<0?0:i)%8]}">${p.name.slice(0,2).toUpperCase()}</span>`};
+const EMO=[[/praia/i,'🏖️'],[/montanha/i,'⛰️'],[/gato/i,'🐱'],[/cachorro/i,'🐶'],[/pizza/i,'🍕'],[/hamb/i,'🍔'],[/chocolate/i,'🍫'],[/batata/i,'🍟'],[/doce/i,'🍬'],[/salgado/i,'🧂'],[/ver[aã]o/i,'☀️'],[/inverno/i,'❄️'],[/livro/i,'📚'],[/filme/i,'🎬'],[/mensagem/i,'💬'],[/liga[cç]/i,'📞'],[/cidade/i,'🏙️'],[/campo/i,'🌾'],[/madrugador/i,'🌅'],[/not[ií]vago/i,'🌙'],[/caf[eé] da manh/i,'🥐'],[/jantar/i,'🍽️'],[/cozinhar/i,'🍳'],[/pedir/i,'🛵'],[/introvert/i,'🤫'],[/extrovert/i,'🎉'],[/poupan/i,'🐷'],[/consumo/i,'🛍️'],[/bagun/i,'🌪️'],[/arrumad/i,'✨'],[/l[ií]der/i,'👑'],[/seguidor/i,'🚶'],[/planejar/i,'📋'],[/fluxo/i,'🌊']];
+const emo=o=>(EMO.find(e=>e[0].test(o))||[0,''])[1];
+const f1=x=>String(x).replace('.',',');
+function qInit(){return{game:'qcm',host:me,players:[{id:me,name}],cfg:{n:10,mode:'m',cats:[...QC],pers:false,att:true,cust:true},phase:'lobby',round:0,scores:{},log:[],away:{},cq:JSON.parse(localStorage.qcq||'[]')}}
+function qplan(s){const c=s.cfg,all=QQ(s),P=s.players.length;
+ const ok=i=>{const q=all[i];if(q[1]=='p'&&P!=2)return false;return q[0]==QCU?c.cust:q[3]==2?c.att:q[3]==1?c.pers:c.cats.includes(q[0])};
+ const idx=all.map((q,i)=>i).filter(ok).sort(()=>Math.random()-.5),O=idx.filter(i=>all[i][1]=='o'),C=idx.filter(i=>all[i][1]!='o');
+ const A=c.mode=='c'?[]:O,B=c.mode=='o'?[]:C;let tot=Math.max(1,Math.round(c.n/P))*P;tot=Math.min(tot,A.length+B.length);tot=Math.floor(tot/P)*P;if(tot<P)return null;
+ let nO=c.mode=='o'?tot:c.mode=='c'?0:Math.min(Math.ceil(tot/2),A.length),nC=tot-nO;if(nC>B.length){nC=B.length;nO=tot-nC}
+ const seq=[];while(nO+nC>0){let t=!nC?'o':!nO?'c':Math.random()<nO/(nO+nC)?'o':'c';const L=seq.slice(-3);if(L.length==3&&L.every(x=>x==t)&&(t=='o'?nC:nO)>0)t=t=='o'?'c':'o';seq.push(t);t=='o'?nO--:nC--}
+ return seq.map(t=>t=='o'?A.shift():B.shift())}
+function qround(s){s.qi=s.order[s.round-1];s.subj=s.players[(s.round-1)%s.players.length].id;s.cm={};s.rv={};s.vd={};s.ok={};s.pend=null;s.res=null;s.phase='q_ans'}
+function finQ(s){
+ if(!['q_ans','q_rev','q_val'].includes(s.phase)||s.qi==null||s.away[s.subj])return;
+ const Z=QQ(s)[s.qi],req=s.players.filter(p=>!s.away[p.id]).map(p=>p.id),gs=req.filter(i=>i!=s.subj);
+ if(s.phase=='q_ans'&&req.every(i=>s.cm[i]))s.phase='q_rev';
+ if(s.phase=='q_rev'&&req.every(i=>s.rv[i])){const a=s.rv[s.subj].v;s.ok={};s.pend=[];gs.forEach(i=>{const eq=norm(s.rv[i].v)==norm(a);if(Z[1]!='o'||eq)s.ok[i]=eq?1:0;else s.pend.push(i)});s.phase=s.pend.length?'q_val':'q_fin'}
+ if(s.phase=='q_val'&&s.pend.every(i=>s.vd[i]!=null)){s.pend.forEach(i=>s.ok[i]=s.vd[i]);s.phase='q_fin'}
+ if(s.phase=='q_fin'){const g={};gs.forEach(i=>g[i]=s.rv[i].v);const a=s.rv[s.subj].v;s.res={a,g,ok:{...s.ok},t:Date.now()};gs.forEach(i=>s.scores[i]=(s.scores[i]||0)+(s.ok[i]||0));s.log.push({qi:s.qi,subj:s.subj,a,g,ok:{...s.ok}});s.phase='q_res'}}
+function qadv(s){for(;;){if(s.round>s.n){s.round=s.n;s.phase='q_end';return}qround(s);if(!s.away[s.subj])return;s.round++}}
+function qstart(){if(!qplan(room))return alert('Poucas perguntas para estas opções. Ative mais categorias ou outro modo.');mut(s=>{if(s.players.length<2)return null;const o=qplan(s);if(!o)return null;s.order=o;s.n=o.length;s.round=1;s.scores={};s.log=[];s.away={};qround(s);return s})}
+function qnext(skip){mut(s=>{if(!skip&&s.phase!='q_res')return null;if(!String(s.phase).startsWith('q_')||s.phase=='q_end')return null;if(s.round>=s.n){s.phase='q_end';return s}s.round++;qadv(s);return s})}
+const qagain=()=>mut(s=>{s.phase='lobby';s.round=0;s.away={};return s});
+const qvd=(id,v)=>mut(s=>{if(s.phase!='q_val'||me!=s.subj||!(s.pend||[]).includes(id))return null;s.vd[id]=v;return s});
+const qaway=id=>mut(s=>{if(s.host!=me||!['q_ans','q_rev','q_val'].includes(s.phase))return null;s.away[id]=1;if(id==s.subj){if(s.round>=s.n)s.phase='q_end';else{s.round++;qadv(s)}}return s});
+function qkick(id){if(!isH)return;const c=conns.find(x=>x.pid==id);c&&c.open&&c.send({t:'err',m:'O anfitrião removeu você da sala.'});mut(s=>{if(s.phase!='lobby')return null;s.players=s.players.filter(p=>p.id!=id);return s})}
+const qk=()=>code+':'+room.round,qget=()=>{try{return JSON.parse(localStorage.qs||'{}')[qk()]}catch(e){}};
+const qset=o=>{let a={};try{a=JSON.parse(localStorage.qs||'{}')}catch(e){}a[qk()]=o;localStorage.qs=JSON.stringify(a)};
+const qpickO=i=>{qsel=qopts(QQ(room)[room.qi],room)[i];render()};
+async function qlock(){const Z=QQ(room)[room.qi],v=(Z[1]=='o'?qtext:qsel).trim();if(!v)return alert('Escolha ou escreva uma resposta.');const salt=crypto.randomUUID();qset({v,salt});const c=await h(v+salt);await mut(x=>{if(x.phase!='q_ans'||x.cm[me])return null;x.cm[me]=c;return x})}
+function qaddQ(){const t=$('#qq').value.trim(),o=$('#qo').value.split(',').map(x=>x.trim()).filter(Boolean);if(!t)return alert('Escreva a pergunta.');mut(s=>{(s.cq=s.cq||[]).push([QCU,o.length>1?'c':'o',o.length>1?t+'||'+o.join('|'):t,0]);return s})}
+const conf=()=>Array.from({length:16},(_,i)=>`<i class="cf" style="left:${rnd(100)}%;animation-delay:${(i*.12).toFixed(2)}s">${['❤️','⭐','🎉','💖','✨'][i%5]}</i>`).join('');
+const qstat=(s,id)=>{const L=s.log.filter(l=>l.ok&&l.ok[id]!=null),p=s.scores[id]||0;return{pts:p,hits:L.filter(l=>l.ok[id]==1).length,n:L.length,pc:L.length?Math.round(p/L.length*100):0}};
+const qrank=s=>{const a=s.players.map(p=>({p,...qstat(s,p.id)}));a.forEach(x=>x.pos=1+a.filter(y=>y.pts>x.pts).length);return a.sort((x,y)=>y.pts-x.pts)};
+async function renderQ(){
+ const s=room,isHost=s.host==me,P=s.players.length;document.title='Quem Conhece Mais?';if(qrk!=s.round){qrk=s.round;qsel='';qtext=''}
+ const top=`<div class="pl"><b>💘 Quem Conhece Mais? · ${code}</b>${s.round?`<span class="tag">Rodada ${s.round} de ${s.n}</span>`:''}</div>`;
+ const sb=`<div class="card">${qrank(s).map(x=>`<div class="pl"><span>${x.pos}º ${av(s,x.p.id)} ${x.p.name}${x.p.id==me?' (você)':''}${s.away&&s.away[x.p.id]?' 💤':''}</span><span><b>${f1(x.pts)}</b> pts · ${x.hits}/${x.n} · ${x.pc}%</span></div>`).join('')}</div>`;
+ const skip=isHost&&['q_ans','q_rev','q_val'].includes(s.phase)?'<button style="font-size:.8rem;padding:8px 14px" onclick="qnext(true)">⏭️ Pular pergunta</button>':'';
+ if(s.phase=='lobby'){const Tg=(k,l)=>`<button ${isHost?`onclick="setCfg('${k}',${!s.cfg[k]})"`:'disabled'} class="${s.cfg[k]?'p':''}">${l}</button>`,k=Math.max(1,Math.round(s.cfg.n/P));
+  return app.innerHTML=top+`<div class="card cream"><b>Código da sala</b><div class="code">${code.split('').map(c=>`<b>${c}</b>`).join('')}</div><button onclick="copyInv()">🔗 Copiar convite</button><button class="g" onclick="wpp()">WhatsApp</button></div>
+  <div class="card"><b>Jogadores na sala: ${P}/8</b><div class="pg">${s.players.map(p=>`<div class="pc">${av(s,p.id)}<b>${p.name}</b><small class="sub">${p.id==s.host?'👑 anfitrião':p.id==me?'você':'jogador'}</small>${isHost&&p.id!=me?`<button onclick="qkick('${p.id}')" style="padding:2px 8px;font-size:.7rem;margin:0">remover</button>`:''}</div>`).join('')}</div></div>
+  <div class="card"><b>Como vocês querem jogar?</b><div class="mg">${QMODES.map(m=>`<div class="mc ${s.cfg.mode==m[0]?'on':''}" ${isHost?`onclick="setCfg('mode','${m[0]}')"`:''}><span style="font-size:1.8rem">${m[1]}</span><b>${m[2]}</b><small>${m[3]}</small></div>`).join('')}</div></div>
+  <div class="card"><b>Configuração</b><br>Perguntas: ${isHost?`<select onchange="setCfg('n',+this.value)">${[10,15,20].map(n=>`<option ${n==s.cfg.n?'selected':''}>${n}</option>`)}</select>`:s.cfg.n}<div class="sub">Com ${P} jogadores, cada um será protagonista ${k} ${k==1?'vez':'vezes'} (${k*P} perguntas no máximo).</div>
+  <p>Categorias ${isHost?`<button onclick="setCfg('cats',${JSON.stringify(QC).replace(/"/g,'&quot;')})" style="padding:4px 10px">Todas</button>`:''}</p>${QC.map(c=>`<button ${isHost?`onclick="togCat('${c}')"`:'disabled'} class="${s.cfg.cats.includes(c)?'p':''}">${c}</button>`).join('')}
+  <p>Extras</p>${Tg('att','💘 Quanto você presta atenção em mim?')}${Tg('pers','💑 Perguntas mais pessoais')}${Tg('cust','✏️ Perguntas da turma ('+(s.cq||[]).length+')')}</div>
+  <div class="card"><b>✏️ Criar pergunta</b><input id="qq" placeholder="Ex.: Qual foi o primeiro presente que te dei?"><input id="qo" placeholder="Alternativas separadas por vírgula (vazio = resposta aberta)"><button onclick="qaddQ()">Adicionar</button><div class="sub">Ficam salvas neste aparelho. Perguntas com alternativas só entram nos modos Fechado e Misturado.</div></div>
+  ${isHost?`<button class="p" ${P<2?'disabled':''} onclick="qstart()">${P<2?'Aguardando jogadores (1/2)':'Começar'}</button><button class="r" onclick="del()">Excluir sala</button>`:'<div class="sub">Aguardando o anfitrião começar…</div>'}<button onclick="leave()">Sair</button>`}
+ if(s.phase=='q_end'){const R=qrank(s),w=R.filter(x=>x.pos==1),L=s.log,cat={};let tp=0,tn=0;L.forEach(l=>{const c=QQ(s)[l.qi][0];cat[c]=cat[c]||[0,0];Object.values(l.ok).forEach(v=>{cat[c][0]+=v;cat[c][1]++;tp+=v;tn++})});
+  const cs=Object.entries(cat).filter(e=>e[1][1]).sort((x,y)=>y[1][0]/y[1][1]-x[1][0]/x[1][1]),avg=l=>{const v=Object.values(l.ok);return v.reduce((a,b)=>a+b,0)/v.length},sur=L.filter(l=>Object.keys(l.ok).length).sort((x,y)=>avg(x)-avg(y))[0],ratio=tn?tp/tn:0,names=w.map(x=>x.p.name).join(' e ');
+  return app.innerHTML=top+`<div class="flip"><div class="card cream" style="text-align:center"><h2>${w.length>1?(P==2?'🤝 Empate! Parece que vocês estão na mesma sintonia.':'🤝 Empate entre '+names+'!'):'🏆 '+names+' conhece melhor '+(P==2?'o outro!':'o grupo!')}</h2><div>${ratio>=.7?'Vocês se conhecem muito bem! ❤️':ratio>=.4?'Dá pra conhecer ainda mais. Bora outra partida? 😉':'Tem gente precisando prestar mais atenção! 😂'}</div></div></div>
+  <div class="card">${R.map(x=>`<div class="pl"><span>${['🥇','🥈','🥉'][x.pos-1]||''} ${x.pos}º ${av(s,x.p.id)} ${x.p.name}</span><span><b>${f1(x.pts)}</b> pts · ${x.hits}/${x.n} acertos · ${x.pc}%</span></div>`).join('')}</div>
+  <div class="card">${cs.length?`💞 Melhor categoria: <b>${cs[0][0]}</b><br>${cs.length>1?`🤔 Mais erraram em: <b>${cs[cs.length-1][0]}</b><br>`:''}`:''}${sur?`😲 Mais surpreendente: <b>${qtx(QQ(s)[sur.qi])}</b><br><small class="sub">${nm(sur.subj)} respondeu “${sur.a}”</small>`:''}</div>
+  ${isHost?'<button class="p" onclick="qagain()">Jogar novamente</button>':''}<button onclick="leave();go(\'jogos\')">Voltar ao menu de jogos</button>`}
+ const Z=QQ(s)[s.qi],opts=qopts(Z,s),subj=s.subj==me,pn=nm(s.subj),away=s.away||{};
+ const q=`<div class="card" style="border-color:#d4ff2a"><span class="sub">⭐ Protagonista</span><div style="font-size:1.3rem;font-weight:800">${av(s,s.subj)} ${pn}${subj?' (você)':''}</div></div><div class="cream card"><span class="tag">${Z[0]}</span><h2 style="margin:8px 0">${qtx(Z)}</h2>${subj?'':`<small>Como <b>${pn}</b> responderia?</small>`}</div>`;
+ const ind=`<div class="card">${s.players.map(p=>{const d=s.phase=='q_ans'?s.cm[p.id]:s.rv[p.id],aw=away[p.id];return `<div class="pl"><span>${av(s,p.id)} ${p.name}${p.id==s.subj?' ⭐':''}</span><span>${aw?'💤 ausente':d?'✅ Respondeu':'⏳ Pensando'}${isHost&&!aw&&!d?` <button onclick="qaway('${p.id}')" style="padding:2px 8px;font-size:.7rem;margin:0">ausente</button>`:''}</span></div>`}).join('')}</div>`;
+ if(s.phase=='q_ans'){
+  const inp=s.cm[me]?'<div class="card big">Travado 🔒<br><small class="sub">Aguardando os outros…</small></div>':`<div class="card"><b>${subj?'Responda sobre você! Os outros ainda não podem ver sua resposta.':'Agora é sua vez! Será que você conhece mesmo essa pessoa?'}</b><br>${opts?`<div class="bg">${opts.map((o,i)=>`<button class="bb ${qsel==o?'g':''}" onclick="qpickO(${i})">${emo(o)?`<span style="font-size:2rem">${emo(o)}</span><br>`:''}${o}</button>`).join('')}</div>`:`<input id="qa" maxlength="80" placeholder="${subj?'Sua resposta':'Seu palpite'}" value="${qtext.replace(/"/g,'&quot;')}" oninput="qtext=this.value">`}<br><button class="p" onclick="qlock()">${subj?'Travar minha resposta 🔒':'Travar meu palpite 🔒'}</button></div>`;
+  return app.innerHTML=top+sb+q+ind+inp+skip}
+ if(s.phase=='q_rev'){const m=qget();if(m&&!s.rv[me]&&qpub!=qk()){qpub=qk();mut(x=>{if(x.phase!='q_rev')return null;x.rv[me]=m;return x})}
+  return app.innerHTML=top+sb+q+ind+`<div class="card big">🔍 Conferindo as respostas…</div>`+(m?'':'<div class="warn">Não encontrei sua resposta travada neste aparelho.</div>')+skip}
+ if(s.phase=='q_val'){return app.innerHTML=top+sb+q+(subj?`<div class="card"><b>Avalie cada palpite (sua resposta: ${s.rv[s.subj].v})</b>${s.pend.map(i=>`<div class="card cream"><div>${av(s,i)} <b>${nm(i)}</b>: ${s.rv[i].v}</div><button class="${s.vd[i]==1?'g':''}" onclick="qvd('${i}',1)">✅ Acertou</button><button class="${s.vd[i]==.5?'g':''}" onclick="qvd('${i}',.5)">🟡 Quase (½)</button><button class="${s.vd[i]==0?'r':''}" onclick="qvd('${i}',0)">❌ Errou</button></div>`).join('')}</div>`:`<div class="card big">Aguardando ${pn} avaliar os palpites… 🤞</div>`)+skip}
+ if(s.phase=='q_res'){const r=s.res,w=Math.min(2200,2200-(Date.now()-r.t));
+  if(w>0){setTimeout(()=>room&&room.phase=='q_res'&&render(),w+30);return app.innerHTML=top+sb+q+`<div class="card big" style="animation:pu .8s infinite">Será que acertaram? 🥁</div>`}
+  const gs=Object.keys(r.ok),good=gs.filter(i=>r.ok[i]==1).length,vs=await Promise.all(s.players.filter(p=>s.rv[p.id]).map(async p=>(await h(s.rv[p.id].v+s.rv[p.id].salt))==s.cm[p.id])),one=gs.length==1;
+  const msg=!gs.length?'Ninguém palpitou.':good==gs.length?(one?'🎯 ACERTOU NA MOSCA! ❤️':'🎯 TODO MUNDO ACERTOU! ❤️'):gs.some(i=>r.ok[i]>0)?'Quase! Precisa prestar mais atenção! 🧐':(one?'😂 COMO VOCÊ NÃO SABIA DISSO?':'😂 COMO NINGUÉM SABIA DISSO?');
+  return app.innerHTML=top+sb+q+`<div class="card cream" style="text-align:center"><small>Resposta de ${pn}</small><h2>${r.a}</h2></div><div class="gcs flip">${gs.map(i=>`<div class="card ${r.ok[i]==1?'cream':''}" style="text-align:center;${r.ok[i]==1?'outline:4px solid #12c48b':''}"><small>${av(s,i)} ${nm(i)}</small><h3 style="margin:6px 0">${r.g[i]}</h3><b>${r.ok[i]==1?'✅ +1':r.ok[i]==.5?'🟡 +0,5':'❌ 0'}</b></div>`).join('')}</div>
+  <div class="card big">${msg}<br><small class="sub">${vs.every(Boolean)?'✓ respostas verificadas':'⚠ não verificado'}</small></div>${good?'<div class="cfw">'+conf()+'</div>':''}
+  ${isHost?`<button class="p" onclick="qnext()">${s.round>=s.n?'Ver resultado':'Próxima pergunta'}</button>`:'<div class="sub">O anfitrião avança.</div>'}`}
+}
+const PCFG={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'},{urls:'turn:eu-0.turn.peerjs.com:3478',username:'peerjs',credential:'peerjsp'},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]}};
+const NETMSG='Não consegui falar com o servidor de convites. Verifique a internet, desligue VPN/bloqueadores e tente de novo (ou use dados móveis).';
+const newPeer=id=>new Promise((ok,no)=>{const p=new Peer(id,PCFG),to=setTimeout(()=>{try{p.destroy()}catch(e){}no({type:'timeout'})},12000);p.on('open',()=>{clearTimeout(to);ok(p)});p.on('error',e=>{clearTimeout(to);no(e)})});
+async function create(resume){
+ if(resume!==true&&!val())return;let c,st;
+ if(resume===true){const r=JSON.parse(localStorage.hr);c=r.code;st=r.state;nav=st.game||'sintonia';name=localStorage.nm||''}
+ for(let i=0;i<6;i++){
+  if(resume!==true)c=Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[rnd(24)]).join('');
+  try{peer=await newPeer('sintonia-'+c);break}catch(e){peer=null;if(resume===true||e.type!='unavailable-id')return alert(resume===true?'Sala ainda ocupada. Tente de novo em alguns segundos.':'Erro de conexão: '+(e.type||e))}}
+ if(!peer)return;
+ if(resume!==true)st={host:me,players:[{id:me,name}],cfg:{rounds:8,level:3,mode:'trad',cards:1,cats:[...new Set(Q.slice(0,BASE).map(q=>q[0]).filter(c=>c!=SFC))]},phase:'lobby',round:0,used:[],scores:{},log:[],custom:JSON.parse(localStorage.cq||'[]')};if(resume!==true&&nav=='qcm')st=qInit();
+ hostBind(peer);
+ isH=true;code=c;room=st;sv();render()}
+async function join(){
+ if(!val())return;const c=($('#cd').value||'').trim().toUpperCase();if(c.length!=6)return alert('Código inválido');
+ sm='Conectando à sala…';ui();try{peer=await newPeer()}catch(e){sm='';ui();return alert(e.type=='timeout'?NETMSG:'Erro de conexão: '+(e.type||e))}
+ code=c;isH=false;peer.on('disconnected',()=>peer.reconnect());
+ peer.on('error',e=>{if(e.type=='peer-unavailable'&&!room){sm='';alert('Sala não encontrada. Confira o código e peça para o anfitrião manter o jogo aberto, com a tela do celular ligada.');leave()}});conn()}
+let pend=[],lastPong=0,rcg=false,sent=[],seq=0,rs=false;
+let sm='';
+function ui(){let e=$('#st');if(!e){e=document.createElement('div');e.id='st';e.style.cssText='position:fixed;top:0;left:0;right:0;text-align:center;background:#ff3d7f;color:#fff;font-weight:800;padding:6px;z-index:30;display:none';document.body.appendChild(e)}
+ const gb=!isH&&code&&room&&!(hc&&hc.open),hb=isH&&peer&&(peer.disconnected||peer.destroyed),txt=sm||(gb?'🔌 Reconectando… sua jogada será enviada assim que voltar':hb?'⚠️ Sem conexão com o servidor de convites. Reconectando…':'');e.style.display=txt?'block':'none';e.textContent=txt}
+function hostBind(p){p.on('connection',hostConn);p.on('disconnected',()=>{try{p.reconnect()}catch(e){}});p.on('error',()=>{})}
+setInterval(()=>{if(!isH||!code||!peer)return;if(peer.destroyed){try{peer=new Peer('sintonia-'+code,PCFG);hostBind(peer)}catch(e){}}else if(peer.disconnected){try{peer.reconnect()}catch(e){}}ui()},4000);
+function reconn(){if(isH||!code||!peer||peer.destroyed||rcg)return;rcg=true;rs=true;const o=hc;hc=null;try{o&&o.close()}catch(e){}ui();setTimeout(()=>{rcg=false;if(code&&peer&&!peer.destroyed)conn()},1200)}
+function conn(){
+ const c=hc=peer.connect('sintonia-'+code,{reliable:true});
+ const to=setTimeout(()=>{if(!room&&code){sm='';ui();alert('Não consegui conectar na sala. Pode ser bloqueio de rede (VPN, Wi-Fi restrito). Tente com dados móveis.');leave()}},15000);
+ c.on('open',()=>c.send({t:'join',id:me,name}));
+ c.on('data',m=>{if(c!==hc)return;lastPong=Date.now();
+  if(m.t=='s'){clearTimeout(to);sm='';room=m.s;if(m.a!=null)sent=sent.filter(x=>x[0]>m.a);if(rs){rs=false;const q=sent;sent=[];q.forEach(x=>{if(room.round+':'+room.q+room.phase==x[2])mut(x[1])})}ui();render();const q=pend;pend=[];q.forEach(f=>mut(f))}
+  else if(m.t=='err'){clearTimeout(to);alert(m.m);leave()}else if(m.t=='del'){alert('A sala foi excluída.');leave()}});
+ c.on('close',()=>{if(c===hc)reconn()});c.on('error',()=>{if(c===hc)reconn()})}
+setInterval(()=>{if(isH||!code||!room)return;if(hc&&hc.open){hc.send({t:'ping'});if(Date.now()-lastPong>9000)reconn()}else reconn();ui()},3000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!isH&&code&&room){lastPong=0;if(hc&&hc.open)hc.send({t:'ping'});else reconn()}});
+function addQ(){const t=$('#cq').value.trim(),l=$('#cl1').value.trim(),r=$('#cl2').value.trim(),v=+$('#cv').value;if(!t||!l||!r)return alert('Preencha a pergunta e os dois extremos');mut(s=>{(s.custom=s.custom||[]).push([CQ,v,t,l,r]);return s})}
+function nextQ(s){syncQ(s);
+  const ok=Q.map((q,i)=>i).filter(i=>!s.used.includes(i)&&(s.sf?Q[i][0]==SFC&&Q[i][1]<=(s.cfg.sfl||3):Q[i][0]!=SFC&&Q[i][1]<=s.cfg.level&&(Q[i][0]==CQ||s.cfg.cats.includes(Q[i][0]))));
+  const i=ok.length?ok[rnd(ok.length)]:rnd(Q.length);s.used.push(i);return i}
+function begin(){mut(s=>{if(s.players.length<2)return null;s.round=1;s.scores={};s.log=[];newRound(s);return s})}
+function newRound(s){const m=s.cfg.mode=='mix'?['trad','seg','sf','man'][rnd(4)]:s.cfg.mode;s.sf=m=='sf';s.man=m=='man';const i=nextQ(s);s.q=i;s.seg=m=='seg';const a=s.players[(s.round-1)%s.players.length].id;
+ if(s.seg){s.guesser=a;s.giver=s.players.find(p=>p.id!=a).id;s.phase='secret';s.sec={};s.rv={}}else{s.giver=a;s.phase='clue'}
+ s.commit=null;s.clue=null;s.guess=null;s.res=null;s.card=null}
+const mine=s=>sk==s.round+':'+s.q;
+async function lockSec(){secret=pick;salt=crypto.randomUUID();sk=room.round+':'+room.q;const c=await h(secret+salt);await mut(x=>{x.sec[me]=c;if(x.sec[x.giver]&&x.sec[x.guesser])x.phase='guess';return x})}
+const CT={rom:['💌 Carta Romântica',1],fun:['😂 Carta Engraçada',1],pro:['😏 Carta Provocante',2],sem:['😈 Carta Sem Vergonha',3]};
+const C=[['rom','Diga três coisas que você ama no parceiro.'],['rom','Conte sua lembrança favorita do relacionamento.'],['rom','Deem um beijo de 10 segundos.'],
+['fun','Imite seu parceiro.'],['fun','Conte uma situação em que você passou vergonha.'],['fun','Revele uma mania estranha sua.'],
+['pro','Conte algo que você acha muito atraente no parceiro.'],['pro','Diga uma coisa que gostaria de experimentar junto.'],['pro','Revele uma preferência íntima.'],
+['sem','Conte uma fantasia que gostaria de realizar.'],['sem','Qual experiência íntima você gostaria de experimentar?'],['sem','Qual lugar diferente despertaria sua curiosidade?'],['sem','O que você gostaria que o parceiro fizesse mais vezes na intimidade?']];
+const tsel=(k,a,d,s,h)=>h?`<select onchange="setCfg('${k}',+this.value)">${a.map(v=>`<option value="${v}" ${(s.cfg[k]??d)==v?'selected':''}>${v?v+'s':'sem limite'}</option>`)}</select>`:((s.cfg[k]??d)||'∞')+'s';
+let tkd='';
+setInterval(()=>{const s=room;if(!s||!s.dl||['lobby','card','end'].includes(s.phase))return;const r=Math.ceil((s.dl-Date.now())/1000),e=$('#tm');if(e)e.textContent='⏱ '+Math.max(0,r)+'s';if(r>0)return;
+ const act=s.phase=='guess'&&(s.seg?me==s.guesser:me!=s.giver)?'lock':isH&&(r<=-8||s.phase=='clue'||s.phase=='secret'||(s.phase=='reveal'&&s.res))?(s.phase=='reveal'?'next':'skip'):null;
+ if(!act)return;const k=s.round+':'+s.q+s.phase+act;if(tkd==k)return;tkd=k;
+ if(act=='lock')lock();else if(act=='next')next();else skipQ()},500);
+function pickMode(v){if((v=='sf'||v=='mix')&&!confirm('Este modo tem perguntas adultas (18+) sobre sexo e fantasias. Todos os jogadores são adultos e concordam em jogar?'))return render();setCfg('mode',v)}
+function skipQ(){mut(s=>{if(!['clue','secret','guess'].includes(s.phase))return null;newRound(s);return s})}
+function adv(s){if(s.round>=s.cfg.rounds){s.phase='end';return}s.round++;newRound(s)}
+function cardDone(){mut(s=>{if(s.phase!='card')return null;adv(s);return s})}
+const foot=(s,isHost)=>`<div class="card">${s.players.map(p=>`<div class="pl"><span>${p.name}</span><b>${s.scores[p.id]||0}</b></div>`).join('')}</div>${isHost?`<button class="p" onclick="next()">${s.round>=s.cfg.rounds?'Ver resultado':'Próxima rodada'}</button>`:'<div class="sub">O anfitrião avança.</div>'}`;
+function leave(){try{hc&&hc.close();peer&&peer.destroy()}catch(e){}hc=peer=null;conns=[];isH=false;code=room=null;render()}
+async function del(){if(confirm('Excluir a sala para todos?')){conns.forEach(c=>c.open&&c.send({t:'del'}));localStorage.removeItem('hr');setTimeout(leave,200)}}
+function setCfg(k,v){mut(s=>{s.cfg[k]=v;return s})}
+function togCat(c){mut(s=>{const a=s.cfg.cats;s.cfg.cats=a.includes(c)?a.filter(x=>x!=c):[...a,c];return s})}
+async function lockTarget(){secret=pick;salt=crypto.randomUUID();sk=room.round+':'+room.q;const c=await h(secret+salt);await mut(x=>{x.commit=c;return x})}
+async function sendClue(){const t=$('#cl').value.trim();if(!t)return;if(/^\d+\s*%?$/.test(t))return alert('Não vale número puro.');
+  await mut(s=>{s.clue=t;s.phase='guess';return s})}
+async function lock(){await mut(s=>{if(s.phase!='guess')return null;s.guess=pick;s.phase='reveal';return s})}
+function next(){mut(s=>{const p=[0,.2,.4,.7][s.cfg.cards||0],ok=C.filter(c=>CT[c[0]][1]<=s.cfg.level);if(s.phase!='reveal')return null;if(p&&s.round<s.cfg.rounds&&Math.random()<p&&ok.length){const c=ok[rnd(ok.length)];s.card={t:c[0],x:c[1],who:s.players[rnd(s.players.length)].id};s.phase='card';return s}adv(s);return s})}
+const BASE_URL=()=>location.href.split(/[?#]/)[0],INVU=()=>BASE_URL()+'?sala='+code;
+function copyInv(){const u=INVU();(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>alert('Convite copiado! Quem abrir entra direto na sala.'),()=>prompt('Copie o link:',u))}
+function wpp(){open('https://wa.me/?text='+encodeURIComponent('Vem jogar Sintonia comigo! Entre direto na sala: '+INVU()))}
+let noInv=false;
+function fav(i){const a=JSON.parse(localStorage.fav||'[]'),x=Q[i][2],k=a.indexOf(x);k<0?a.push(x):a.splice(k,1);localStorage.fav=JSON.stringify(a);render()}
+
+const LG='<div class="lg"><span><i style="background:#d4ff2a"></i>Na mosca (±3) · 100 pts</span><span><i style="background:#ff8a24"></i>Quente (±8) · 60 pts</span><span><i style="background:#ffdd88"></i>Morno (±15) · 30 pts</span></div>';
+function meter(p,g,o={}){
+  const pt=(v,r)=>{const a=Math.PI*(1-v/100);return[150+r*Math.cos(a),150-r*Math.sin(a)]};
+  const wd=(a,b,c)=>{a=Math.max(0,a);b=Math.min(100,b);const[x1,y1]=pt(a,60),[x2,y2]=pt(a,138),[x3,y3]=pt(b,138),[x4,y4]=pt(b,60);return `<path d="M${x1} ${y1}L${x2} ${y2}A138 138 0 0 1 ${x3} ${y3}L${x4} ${y4}A60 60 0 0 0 ${x1} ${y1}Z" fill="${c}" stroke="#150d2b" stroke-width="3"/>`};
+  const nd=(v,c,id)=>{const[x,y]=pt(v,110);return `<line id="${id}" x1="150" y1="150" x2="${x}" y2="${y}" stroke="${c}" stroke-width="8" stroke-linecap="round"/>`};
+  const ticks=[...Array(11)].map((_,i)=>{const[a,b]=pt(i*10,126),[c,d]=pt(i*10,136);return `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#9a948a" stroke-width="3" stroke-linecap="round"/>`}).join('');
+  const bub=o.b&&p!=null?(([x,y])=>`<circle cx="${x}" cy="${y}" r="24" fill="#d4ff2a" stroke="#150d2b" stroke-width="5"/><text x="${x}" y="${y+9}" text-anchor="middle" font-size="26" font-weight="800" fill="#150d2b">${p}</text>`)(pt(p,172)):'';
+  return `<svg id="mt" viewBox="-30 -40 360 215"><path d="M12 150A138 138 0 0 1 288 150Z" fill="#fff8ec" stroke="#150d2b" stroke-width="6"/>
+  ${p!=null&&o.z!==0?wd(p-15,p+15,'#ffdd88')+wd(p-8,p+8,'#ff8a24')+wd(p-3,p+3,'#d4ff2a'):''}
+  <path d="M90 150A60 60 0 0 1 210 150Z" fill="#2a1f52" stroke="#150d2b" stroke-width="6"/>${ticks}
+  ${p!=null?nd(p,'#ff3d7f','np'):''}${g!=null?nd(g,'#150d2b','ng'):''}<circle cx="150" cy="150" r="16" fill="#ffc43d" stroke="#150d2b" stroke-width="5"/>
+  <text x="38" y="176" text-anchor="middle" fill="#3b82f6" font-weight="800" font-size="20">0</text><text x="262" y="176" text-anchor="middle" fill="#ff3d7f" font-weight="800" font-size="20">100</text>${bub}</svg>`}
+function drag(){const sv=$('#mt');if(!sv)return;let on=0;
+  const mv=e=>{if(!on||locked())return;const r=sv.getBoundingClientRect(),k=360/r.width;
+    const x=(e.clientX-r.left)*k-180,y=190-(e.clientY-r.top)*k;let a=Math.atan2(Math.max(y,0),x);
+    pick=Math.round((1-a/Math.PI)*100);const t=Math.PI*(1-pick/100),l=$('#ng');
+    l.setAttribute('x2',150+110*Math.cos(t));l.setAttribute('y2',150-110*Math.sin(t));$('#pv').textContent=pick+'%'};
+  sv.onpointerdown=e=>{on=1;sv.setPointerCapture(e.pointerId);mv(e)};sv.onpointermove=mv;sv.onpointerup=()=>on=0}
+const locked=()=>false;
+
+async function render(){
+  if(room)nav=room.game||'sintonia';dhtml();if(room&&room.game=='qcm')return renderQ();if(!room&&nav!='sintonia'&&!INVQ())return pageRender();
+  document.title='Sintonia — Jogo de Casal';
+    if(!room){const q=(new URLSearchParams(location.search).get('sala')||'').toUpperCase();
+    if(/^[A-Z0-9]{6}$/.test(q)&&!noInv)return app.innerHTML=`<span class="tag">Convite 💌</span><h1>Sintonia</h1><div class="card cream"><b>Você foi convidado(a) para a sala</b><div class="code">${q.split('').map(c=>`<b>${c}</b>`).join('')}</div></div><div class="card"><input id="nm" maxlength="16" placeholder="Seu apelido" value="${name}"><input id="cd" type="hidden" value="${q}"><button class="p" onclick="join()">Entrar na sala</button><br><button onclick="noInv=true;render()">Criar minha própria sala</button></div>`;
+    return app.innerHTML=`<span class="tag">Jogo de casal 🔥</span><h1>Sintonia</h1><div class="sub">Descubra o quanto seu par se conhece. Salas privadas, sem cadastro.</div>
+    <div class="card"><input id="nm" maxlength="16" placeholder="Seu apelido" value="${name}">
+    <button class="p" onclick="create()">Criar sala</button>${localStorage.hr?`<button class="g" onclick="create(true)">Retomar minha sala</button>`:''}
+    <hr style="border-color:#3d2f74;margin:14px 0"><input id="cd" maxlength="6" placeholder="Código da sala" value="${q}" style="text-transform:uppercase">
+    <button onclick="join()">Entrar com código</button></div>`}
+  const s=room,_k=(s.round+':'+s.q),_q=syncQ(s),_r=(_k!=rk&&(rk=_k,pick=50)),isHost=s.host==me,q=Q[s.q],top=`<div class="pl"><b>Sintonia · ${code}</b>${s.dl&&['clue','secret','guess','reveal'].includes(s.phase)?'<span class="tag" id="tm">⏱ '+Math.max(0,Math.ceil((s.dl-Date.now())/1000))+'s</span>':''}<span class="tag">${s.phase=='lobby'?'Sala':s.phase=='end'?'Fim':'Rodada '+s.round+'/'+s.cfg.rounds}</span></div>`;
+  if(s.phase=='lobby'){
+    const cats=[...new Set(Q.slice(0,BASE).map(q=>q[0]).filter(c=>c!=SFC))];
+    return app.innerHTML=top+`<div class="card cream"><b>Código da sala</b><div class="code">${code.split('').map(c=>`<b>${c}</b>`).join('')}</div>
+    <button onclick="copyInv()">🔗 Copiar convite</button><button class="g" onclick="wpp()">WhatsApp</button></div>
+    <div class="card"><b>Jogadores (${s.players.length})</b>${s.players.map(p=>`<div class="pl"><span>${p.name}${p.id==s.host?' 👑':''}${p.id==me?' (você)':''}</span></div>`).join('')}</div>
+    <div class="card"><b>✏️ Nossa intimidade</b> <span class="sub">(${(s.custom||[]).length} salvas neste aparelho)</span><input id="cq" placeholder="Quanto você gostaria de...?"><input id="cl1" placeholder="Lado 0: ex. Não faria sexo na casa dos meus pais"><input id="cl2" placeholder="Lado 100: ex. Faria sexo na casa dos meus pais"><select id="cv"><option value="1">Leve</option><option value="2">Provocante</option><option value="3">Sem vergonha</option></select><button onclick="addQ()">Adicionar pergunta</button></div>
+    <div class="card"><b>Regras</b><br>Rodadas: ${isHost?`<select onchange="setCfg('rounds',+this.value)">${[4,6,8,10,12,16,20].map(n=>`<option ${n==s.cfg.rounds?'selected':''}>${n}</option>`)}</select>`:s.cfg.rounds}
+    Intensidade: ${isHost?`<select onchange="setCfg('level',+this.value)">${[1,2,3].map(n=>`<option value="${n}" ${n==s.cfg.level?'selected':''}>${n} · ${LV[n]}</option>`)}</select>`:LV[s.cfg.level]}
+    <br>Modo: ${isHost?`<select onchange="pickMode(this.value)">${[['trad','Tradicional'],['seg','🤫 Segredo'],['man','✍️ Eu escolho a porcentagem'],['sf','🌶️ Sem Filtros (18+)'],['mix','Misturar modos']].map(([v,l])=>`<option value="${v}" ${v==s.cfg.mode?'selected':''}>${l}</option>`)}</select>`:s.cfg.mode}
+    Cartas surpresa: ${isHost?`<select onchange="setCfg('cards',+this.value)">${['Desligadas','Raras','Médias','Frequentes'].map((l,i)=>`<option value="${i}" ${i==s.cfg.cards?'selected':''}>${l}</option>`)}</select>`:['Desligadas','Raras','Médias','Frequentes'][s.cfg.cards]}
+    <br>Tempo dica: ${tsel('tc',[0,30,60,90,120],60,s,isHost)} palpite: ${tsel('tg',[0,15,30,45,60],30,s,isHost)} revelação: ${tsel('tr',[0,5,10,15,20],10,s,isHost)}
+    ${['sf','mix'].includes(s.cfg.mode)?`<br>Nível Sem Filtros: ${isHost?`<select onchange="setCfg('sfl',+this.value)">${['1 · Provocação','2 · Intimidade','3 · Fantasias'].map((l,i)=>`<option value="${i+1}" ${(s.cfg.sfl||3)==i+1?'selected':''}>${l}</option>`)}</select>`:['Provocação','Intimidade','Fantasias'][(s.cfg.sfl||3)-1]}`:''}<p>Categorias:</p>${cats.map(c=>`<button ${isHost?`onclick="togCat('${c}')"`:'disabled'} class="${s.cfg.cats.includes(c)?'p':''}">${c}</button>`).join('')}
+    <p class="sub">Categorias adultas só aparecem se a intensidade permitir (nível 2 e 3). Pontos: mosca 100 · quente 60 · morno 30.</p></div>
+    ${isHost?`<button class="p" ${s.players.length<2?'disabled':''} onclick="begin()">${s.players.length<2?'Aguardando jogadores (1/2)':'Começar'}</button><button class="r" onclick="del()">Excluir sala</button>`:'<div class="sub">Aguardando o anfitrião começar…</div>'}<button onclick="leave()">Sair</button>`}
+  if(s.phase=='end'){
+    const rk=[...s.players].sort((a,b)=>(s.scores[b.id]||0)-(s.scores[a.id]||0)),L=s.log,avg=L.length?Math.round(100-L.reduce((a,l)=>a+l.d,0)/L.length):0;
+    const best=[...L].sort((a,b)=>a.d-b.d)[0],worst=[...L].sort((a,b)=>b.d-a.d)[0];
+    return app.innerHTML=top+`<h2>Quanto vocês estão em sintonia?</h2><div class="card"><div class="big">${avg}%</div><div class="sub" style="text-align:center">de sintonia nas respostas</div></div>
+    <div class="card"><b>Ranking</b>${rk.map((p,i)=>`<div class="pl"><span>${i+1}. ${p.name}</span><b>${s.scores[p.id]||0} pts</b></div>`).join('')}</div>
+    ${L.length?`<div class="card"><b>📜 Histórico</b> <span class="sub">(☆ favorita, salva neste aparelho)</span>${L.map(l=>`<div class="pl"><span>${Q[l.q][2]}<br><small class="sub">${l.s}% → ${l.g}%</small></span><button onclick="fav(${l.q})" style="padding:4px 10px">${JSON.parse(localStorage.fav||'[]').includes(Q[l.q][2])?'⭐':'☆'}</button></div>`).join('')}</div>`:''}
+    ${best?`<div class="card">💞 Mais combinaram: <b>${Q[best.q][2]}</b> (diferença ${best.d})<br><br>💬 Boa conversa: <b>${Q[worst.q][2]}</b> (secreto ${worst.s}%, palpite ${worst.g}%)<br><span class="sub">Diferenças não são problema — são assunto.</span></div>`:''}
+    ${isHost?'<button class="p" onclick="mut(x=>{x.phase=\'lobby\';x.round=0;x.used=[];return x})">Jogar de novo</button><button class="r" onclick="del()">Excluir sala</button>':''}<button onclick="leave()">Sair</button>`}
+  if(s.phase=='card'){const c=CT[s.card.t];return app.innerHTML=top+`<div class="flip"><div class="card cream" style="text-align:center"><span class="tag">${c[0]}</span><h2>${s.card.x}</h2><b>Vez de: ${nm(s.card.who)}${s.card.who==me?' (você)':''}</b></div></div><button class="g" onclick="cardDone()">Feito ✓</button><button onclick="cardDone()">Pular</button>`}
+  const giver=s.giver==me,head=top+`<div class="card"><span class="sub">${s.seg?'🤫 Segredo · vez de adivinhar':'Sintonizador'}</span><br><b>${nm(s.seg?s.guesser:s.giver)}</b>${(s.seg?s.guesser:s.giver)==me?' (você)':''} <span class="tag">${q[0]}${s.sf?' · '+['Provocação','Intimidade','Fantasias'][q[1]-1]:''}</span></div>
+  <div class="cream card"><h2 style="margin:0 0 10px">${q[2]}</h2><div class="ends2"><span><small>← 0</small>${q[3]}</span><span style="text-align:right"><small style="color:#ff3d7f">100 →</small>${q[4]}</span></div></div>${s.phase!='reveal'?'<button style="font-size:.8rem;padding:8px 14px" onclick="skipQ()">⏭️ Pular pergunta (sem perder pontos)</button>':''}`;
+  if(s.phase=='secret'){
+    if(me!=s.giver&&me!=s.guesser)return app.innerHTML=head+'<div class="card">Os dois estão respondendo em segredo…</div>';
+    if(s.sec[me])return app.innerHTML=head+'<div class="card big">Resposta travada 🔒<br><small class="sub">Aguardando o parceiro…</small></div>';
+    app.innerHTML=head+`<div class="card" style="text-align:center"><b>Responda sobre você (só você vê):</b>${meter(null,pick)}<div class="big" id="pv">${pick}%</div><button class="p" onclick="lockSec()">Travar resposta</button></div>`;return drag()}
+  if(s.phase=='clue'){
+    if(giver){
+      if(s.man&&!s.commit){app.innerHTML=head+`<div class="card" style="text-align:center"><span class="tag">Você escolhe o alvo</span><h2 style="margin:8px 0">Arraste até a porcentagem que quiser</h2>${meter(null,pick)}<div class="big" id="pv">${pick}%</div><button class="p" onclick="lockTarget()">Travar alvo e dar a dica</button></div>`;return drag()}
+      if(!s.man&&!mine(s)&&!s.commit){secret=rnd(101);salt=crypto.randomUUID();sk=s.round+':'+s.q;const c=await h(secret+salt);await mut(x=>{x.commit=c;return x});return}
+      return app.innerHTML=head+`<div class="card"><div style="text-align:center"><span class="tag">Só você vê o alvo</span><h2 style="margin:8px 0">Dê uma <span class="hl">dica</span> que leve até ele</h2><div class="sub">O alvo está em <b>${secret}</b>, de 0 a 100. Pense em algo que fique nesse ponto.</div></div>${meter(secret,null,{b:1})}${LG}<div class="pl"><b>Sua dica</b><span id="cc" class="sub">0/40</span></div><input id="cl" maxlength="40" placeholder="Ex.: risoto de camarão" oninput="$('#cc').textContent=this.value.length+'/40'"><small class="sub">Não vale número puro nem palavras da régua.</small><br><button class="p" onclick="sendClue()">Enviar dica</button></div>`}
+    return app.innerHTML=head+`<div class="card" style="text-align:center">${meter(null,null)}<b>${nm(s.giver)} está pensando…</b></div>`}
+  if(s.phase=='guess'){
+    if(giver||(s.seg&&me!=s.guesser))return app.innerHTML=head+`<div class="card">${s.seg?'':'Sua dica: <span class="hl">'+s.clue+'</span><br>'}Aguardando o palpite…</div>`;
+    app.innerHTML=head+`<div class="card" style="text-align:center">${s.seg?'Adivinhe a resposta de <b>'+nm(s.giver)+'</b>':'Dica: <span class="hl">'+s.clue+'</span>'}${meter(null,pick)}<div class="big" id="pv">${pick}%</div><button class="p" onclick="lock()">Travar palpite</button></div>`;return drag()}
+  if(s.phase=='reveal'){
+    if(s.seg){
+      if(mine(s)&&!s.rv[me]&&(me==s.giver||me==s.guesser)){await mut(x=>{x.rv[me]={v:secret,salt};if(x.rv[x.giver]&&x.rv[x.guesser]&&!x.res){const a=x.rv[x.giver].v,b=x.rv[x.guesser].v,d=Math.abs(a-x.guess),p=pts(d);x.res={s:a,o:b,g:x.guess,d,p,d2:Math.abs(a-b)};x.scores[x.guesser]=(x.scores[x.guesser]||0)+p;x.scores[x.giver]=(x.scores[x.giver]||0)+p;x.log.push({q:x.q,s:a,g:b,d:Math.abs(a-b)})}return x});return}
+      if(!s.res)return app.innerHTML=head+'<div class="card big">Revelando… 👀</div>';
+      const r=s.res,k=i=>h(s.rv[i].v+s.rv[i].salt),ok=(await k(s.giver))==s.sec[s.giver]&&(await k(s.guesser))==s.sec[s.guesser];
+      return app.innerHTML=head+`<div class="card" style="text-align:center">${meter(r.s,r.g)}<div class="big">${cls(r.d)}</div>${nm(s.giver)} respondeu <b>${r.s}%</b> · palpite de ${nm(s.guesser)}: <b>${r.g}%</b><br>${nm(s.guesser)} respondeu <b>${r.o}%</b> · sintonia entre vocês <b>${100-r.d2}%</b><br><span class="hl">+${r.p} pontos cada</span><br><small class="sub">${ok?'✓ respostas verificadas (travadas antes da revelação)':'⚠ não verificado'}</small></div>${foot(s,isHost)}`}
+    if(giver&&!s.res&&mine(s)&&!busy){busy=true;const d=Math.abs(secret-s.guess),p=pts(d);
+      await mut(x=>{if(x.res)return null;x.res={s:secret,salt,g:x.guess,d,p};const gid=x.players.find(y=>y.id!=x.giver).id;
+        x.scores[gid]=(x.scores[gid]||0)+p;x.scores[x.giver]=(x.scores[x.giver]||0)+p;x.log.push({q:x.q,s:secret,g:x.guess,d});return x});busy=false;return}
+    if(!s.res)return app.innerHTML=head+'<div class="card big">Revelando… 👀</div>';
+    const r=s.res,ok=(await h(r.s+r.salt))==s.commit;
+    return app.innerHTML=head+`<div class="card" style="text-align:center">${meter(r.s,r.g)}<div class="big">${cls(r.d)}</div>Verdadeiro <b>${r.s}%</b> · Palpite <b>${r.g}%</b> · Diferença <b>${r.d}</b><br><span class="hl">+${r.p} pontos cada</span><br><small class="sub">${ok?'✓ resposta verificada (definida antes da dica)':'⚠ não verificada'}</small></div>
+    <div class="card">${s.players.map(p=>`<div class="pl"><span>${p.name}</span><b>${s.scores[p.id]||0}</b></div>`).join('')}</div>
+    ${isHost?`<button class="p" onclick="next()">${s.round>=s.cfg.rounds?'Ver resultado':'Próxima rodada'}</button>`:'<div class="sub">O anfitrião avança.</div>'}`}
+}
+render();setTimeout(()=>{if($('#cd')&&$('#nm')&&localStorage.nm&&!room)join()},400);
+</script></body></html>
